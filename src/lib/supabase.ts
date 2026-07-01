@@ -406,23 +406,6 @@ const mockAuth: any = {
       const activeUser = localStorage.getItem('crm_mock_user');
       if (activeUser) {
         user = JSON.parse(activeUser);
-      } else {
-        // Create a default session to bypass login
-        user = {
-          id: 'demo-user-id',
-          email: 'demo@grahakk.com',
-          user_metadata: {
-            first_name: 'Demo',
-            last_name: 'User',
-            business_name: 'Demo Business',
-            whatsapp_number: '9876543210',
-            industry: 'Software',
-            age_of_business: '2 years',
-            team_size: '5-10',
-            pincode: '400001'
-          }
-        };
-        localStorage.setItem('crm_mock_user', JSON.stringify(user));
       }
     }
     return { data: { session: user ? { user, access_token: 'mock-token' } : null }, error: null };
@@ -510,15 +493,10 @@ const wrappedAuth = new Proxy(realSupabase.auth, {
           return mockAuth.onAuthStateChange(callback);
         }
         try {
-          const res = realSupabase.auth.onAuthStateChange(callback);
-          return res;
+          return realSupabase.auth.onAuthStateChange(callback);
         } catch (err) {
-          console.warn('[CRM Supabase Fallback] auth.onAuthStateChange failed. Switching to Mock Auth.');
-          isOffline = true;
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('crm_supabase_offline', 'true');
-          }
-          return mockAuth.onAuthStateChange(callback);
+          console.error('[CRM Supabase] auth.onAuthStateChange failed:', err);
+          throw err;
         }
       };
     }
@@ -529,20 +507,7 @@ const wrappedAuth = new Proxy(realSupabase.auth, {
         if (isOffline) {
           return mockAuth[prop](...args);
         }
-        try {
-          const result = await value.apply(target, args);
-          if (result && result.error && (result.error.message?.includes('fetch failed') || result.error.status === 0)) {
-            throw result.error;
-          }
-          return result;
-        } catch (err) {
-          console.warn(`[CRM Supabase Fallback] Auth.${String(prop)} failed. Switching to Mock Auth.`);
-          isOffline = true;
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('crm_supabase_offline', 'true');
-          }
-          return mockAuth[prop](...args);
-        }
+        return await value.apply(target, args);
       };
     }
     return value;
@@ -558,60 +523,7 @@ export const supabase: any = new Proxy(realSupabase, {
       if (prop === 'from') return (table: string) => new MockBuilder(table);
     }
     
-    const value = Reflect.get(target, prop, receiver);
-    
-    if (prop === 'from') {
-      return (table: string) => {
-        const queryBuilder = value.call(target, table);
-        return new Proxy(queryBuilder, {
-          get(qTarget, qProp) {
-            const qVal = Reflect.get(qTarget, qProp);
-            if (typeof qVal === 'function') {
-              return function(...args: any[]) {
-                const result = qVal.apply(qTarget, args);
-                
-                if (result && typeof result.then === 'function') {
-                  return new Proxy(result, {
-                    get(rTarget, rProp) {
-                      if (rProp === 'then') {
-                        return function(onfulfilled: any) {
-                          return rTarget.then(
-                            (res: any) => {
-                              if (res && res.error && (res.error.message?.includes('fetch failed') || res.error.message?.includes('ENOTFOUND') || res.status === 0)) {
-                                console.warn('[CRM Supabase Fallback] Query failed. Switching to Local Mock Database.');
-                                isOffline = true;
-                                if (typeof window !== 'undefined') {
-                                  localStorage.setItem('crm_supabase_offline', 'true');
-                                }
-                                return new MockBuilder(table).select().then(onfulfilled);
-                              }
-                              return onfulfilled(res);
-                            },
-                            () => {
-                              console.warn('[CRM Supabase Fallback] Query rejected. Switching to Local Mock Database.');
-                              isOffline = true;
-                              if (typeof window !== 'undefined') {
-                                  localStorage.setItem('crm_supabase_offline', 'true');
-                              }
-                              return new MockBuilder(table).select().then(onfulfilled);
-                            }
-                          );
-                        };
-                      }
-                      return Reflect.get(rTarget, rProp);
-                    }
-                  });
-                }
-                return result;
-              };
-            }
-            return qVal;
-          }
-        });
-      };
-    }
-    
-    return value;
+    return Reflect.get(target, prop, receiver);
   }
 });
 
