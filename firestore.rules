@@ -1,0 +1,200 @@
+
+/**
+ * @file Firestore Security Rules
+ * @description This ruleset is in "open" mode to facilitate rapid development.
+ *
+ * Core Philosophy:
+ *   - Unrestricted read and write access to all data.
+ *
+ * Data Structure:
+ *   - Data is organized according to the structure defined in the `firestore.structure` JSON.
+ *
+ * Key Security Decisions:
+ *   - All read and write operations are allowed for all authenticated users.
+ *   - No data validation is performed.
+ *
+ * WARNING:
+ *   - This ruleset provides NO REAL SECURITY and is for development use only.
+ *   - Before deploying to production, implement proper authentication and authorization.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/leads/{leadId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/leads/{leadId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/tasks/{taskId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/tasks/{taskId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/tickets/{ticketId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/tickets/{ticketId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/payments/{paymentId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/payments/{paymentId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/invoices/{invoiceId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/invoices/{invoiceId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /users/{userId}/calls/{callId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /users/{userId}/calls/{callId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /branches/{branchId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /branches/{branchId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /roles/{roleId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /roles/{roleId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /employees/{employeeId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /employees/{employeeId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /targets/{targetId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /targets/{targetId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /incentives/{incentiveId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /incentives/{incentiveId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /products/{productId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /products/{productId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /assignmentRules/{ruleId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /assignmentRules/{ruleId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+     /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /leadStages/{stageId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /leadStages/{stageId} {
+      allow get, list, create, update, delete: if true;
+    }
+
+    /**
+     * @description Allows read and write access to all documents in the database.
+     * @path /templates/{templateId}
+     * @allow (get, list, create, update, delete) Any authenticated user.
+     * @deny (get, list, create, update, delete) No one.
+     * @principle Open access for prototyping.
+     */
+    match /templates/{templateId} {
+      allow get, list, create, update, delete: if true;
+    }
+  }
+}

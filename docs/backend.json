@@ -1,0 +1,321 @@
+
+
+{
+  "entities": {
+    "Lead": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Lead",
+      "type": "object",
+      "description": "Represents a sales lead.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the Lead entity." },
+        "name": { "type": "string", "description": "Name of the lead." },
+        "company": { "type": "string", "description": "Company the lead belongs to." },
+        "contactEmail": { "type": "string", "description": "Email address of the lead contact.", "format": "email" },
+        "status": { "type": "string", "description": "Current status of the lead (New, Not-Contacted, Interested, Closed, Rejected)." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N Lead)" }
+      },
+      "required": ["id", "name", "status", "userId"]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a sales user.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the User entity." },
+        "name": { "type": "string", "description": "Name of the sales user." },
+        "email": { "type": "string", "description": "Email address of the sales user.", "format": "email" },
+        "totalSales": { "type": "number", "description": "Total sales amount for the user." },
+        "isOnline": { "type": "boolean", "description": "Indicates whether the user is currently online." }
+      },
+      "required": ["id", "name", "email"]
+    },
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents a task assigned to a lead.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the Task entity." },
+        "leadId": { "type": "string", "description": "Reference to Lead. (Relationship: Lead 1:N Task)" },
+        "description": { "type": "string", "description": "Description of the task." },
+        "dueDate": { "type": "string", "description": "Due date for the task.", "format": "date-time" },
+        "isCompleted": { "type": "boolean", "description": "Indicates whether the task is completed." }
+      },
+      "required": ["id", "leadId", "description", "dueDate"]
+    },
+    "SalesTarget": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SalesTarget",
+      "type": "object",
+      "description": "Represents a sales target for a user.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the SalesTarget entity." },
+        "userId": { "type": "string", "description": "Reference to User. (Relationship: User 1:N SalesTarget)" },
+        "targetAmount": { "type": "number", "description": "Target sales amount." },
+        "incentiveAmount": { "type": "number", "description": "Incentive amount for achieving the target." },
+        "startDate": { "type": "string", "description": "Start date for the sales target period.", "format": "date-time" },
+        "endDate": { "type": "string", "description": "End date for the sales target period.", "format": "date-time" }
+      },
+      "required": ["id", "userId", "targetAmount", "incentiveAmount", "startDate", "endDate"]
+    },
+    "Call": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Call",
+      "type": "object",
+      "description": "Represents a call activity.",
+      "properties": {
+          "id": { "type": "string" },
+          "leadId": { "type": "string" },
+          "agentId": { "type": "string" },
+          "startTime": { "type": "string", "format": "date-time" },
+          "endTime": { "type": "string", "format": "date-time" },
+          "duration": { "type": "number" },
+          "outcome": { "type": "string" },
+          "recordingUrl": { "type": "string", "format": "uri" },
+          "transcription": { "type": "string" },
+          "campaign": { "type": "string" }
+      },
+      "required": ["id", "leadId", "agentId", "startTime", "endTime", "duration", "outcome"]
+    },
+     "Payment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Payment",
+      "description": "Represents a payment received for a lead.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "leadId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Unpaid", "Partial"] },
+        "method": { "type": "string", "enum": ["Cash", "UPI", "Cheque", "Bank Transfer"] },
+        "transactionId": { "type": "string" },
+        "notes": { "type": "string" },
+        "reminderDate": { "type": "string", "format": "date-time" },
+        "reminderNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "leadId", "amount", "status", "method", "createdAt"]
+    },
+    "Role": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Role",
+        "type": "object",
+        "description": "Defines roles and their permissions within the CRM.",
+        "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "createdBy": { "type": "string" },
+            "permissions": {
+                "type": "object",
+                "properties": {
+                    "canAddLead": { "type": "boolean" },
+                    "canBulkUpload": { "type": "boolean" },
+                    "canAssignLeads": { "type": "boolean" },
+                    "canAccessTickets": { "type": "boolean" },
+                    "canAccessTasks": { "type": "boolean" },
+                    "canAccessIntegrations": { "type": "boolean" },
+                    "master": {
+                        "type": "object",
+                        "properties": {
+                            "canAccessBranches": { "type": "boolean" },
+                            "canAccessRoles": { "type": "boolean" },
+                            "canAccessTargets": { "type": "boolean" },
+                            "canAccessIncentives": { "type": "boolean" },
+                            "canAccessEmployees": { "type": "boolean" },
+                            "canAccessLeadStages": { "type": "boolean" },
+                            "canAccessLeadForms": { "type": "boolean" },
+                            "canAccessStageForms": { "type": "boolean" }
+                        }
+                    }
+                }
+            }
+        },
+        "required": ["id", "name", "permissions"]
+    },
+    "Employee": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Employee",
+        "type": "object",
+        "description": "Represents an employee user of the CRM.",
+        "properties": {
+            "id": { "type": "string" },
+            "empId": { "type": "string" },
+            "name": { "type": "string" },
+            "personalEmail": { "type": "string", "format": "email" },
+            "officialEmail": { "type": "string", "format": "email" },
+            "mobile": { "type": "string" },
+            "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+            "roleId": { "type": "string" },
+            "branchId": { "type": "string" },
+            "status": { "type": "string", "enum": ["Active", "Inactive"] },
+            "photoUrl": { "type": "string", "format": "uri" },
+            "targetId": { "type": "string" },
+            "incentiveId": { "type": "string" },
+            "reportingTo": { "type": "string" }
+        },
+        "required": ["id", "empId", "name", "officialEmail", "mobile", "gender", "roleId", "branchId", "status"]
+    },
+    "LeadStage": {
+      "title": "Lead Stage",
+      "description": "Defines a custom stage in the lead lifecycle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "isEditable": { "type": "boolean" }
+      },
+      "required": ["name", "isEditable"]
+    },
+    "Template": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Template",
+      "description": "Represents a reusable email or message template.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "subject": { "type": "string" },
+        "body": { "type": "string" }
+      },
+      "required": ["id", "name", "subject", "body"]
+    }
+  },
+  "auth": { "providers": ["password", "anonymous"] },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": { "$ref": "#/backend/entities/User" },
+          "description": "Stores user profile information."
+        }
+      },
+      {
+        "path": "/users/{userId}/leads/{leadId}",
+        "definition": {
+          "entityName": "Lead",
+          "schema": { "$ref": "#/backend/entities/Lead" },
+          "description": "Stores leads associated with a user."
+        }
+      },
+      {
+        "path": "/users/{userId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": { "$ref": "#/backend/entities/Task" },
+          "description": "Stores tasks associated with a lead."
+        }
+      },
+      {
+        "path": "/users/{userId}/tickets/{ticketId}",
+        "definition": {
+            "entityName": "Ticket",
+            "schema": { "$ref": "#/backend/entities/Ticket" },
+            "description": "Stores tickets associated with a lead."
+        }
+      },
+      {
+        "path": "/users/{userId}/payments/{paymentId}",
+        "definition": {
+            "entityName": "Payment",
+            "schema": { "$ref": "#/entities/Payment" },
+            "description": "Stores payments associated with a lead."
+        }
+      },
+       {
+        "path": "/users/{userId}/invoices/{invoiceId}",
+        "definition": {
+            "entityName": "Invoice",
+            "schema": { "$ref": "#/backend/entities/Invoice" },
+            "description": "Stores invoices associated with a lead."
+        }
+      },
+      {
+        "path": "/users/{userId}/calls/{callId}",
+        "definition": {
+            "entityName": "Call",
+            "schema": { "$ref": "#/backend/entities/Call" },
+            "description": "Stores calls associated with a user."
+        }
+      },
+      {
+        "path": "/branches/{branchId}",
+        "definition": {
+          "entityName": "Branch",
+          "schema": { "$ref": "#/backend/entities/Branch" },
+          "description": "Stores branch information for the organization."
+        }
+      },
+      {
+        "path": "/roles/{roleId}",
+        "definition": {
+          "entityName": "Role",
+          "schema": { "$ref": "#/backend/entities/Role" },
+          "description": "Stores role and permission information."
+        }
+      },
+       {
+        "path": "/employees/{employeeId}",
+        "definition": {
+          "entityName": "Employee",
+          "schema": { "$ref": "#/backend/entities/Employee" },
+          "description": "Stores employee information."
+        }
+      },
+      {
+        "path": "/targets/{targetId}",
+        "definition": {
+          "entityName": "Target",
+          "schema": { "$ref": "#/backend/entities/Target" },
+          "description": "Stores sales target information."
+        }
+      },
+       {
+        "path": "/incentives/{incentiveId}",
+        "definition": {
+          "entityName": "Incentive",
+          "schema": { "$ref": "#/backend/entities/Incentive" },
+          "description": "Stores sales incentive information."
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": { "$ref": "#/backend/entities/Product" },
+          "description": "Stores product information."
+        }
+      },
+      {
+        "path": "/assignmentRules/{ruleId}",
+        "definition": {
+          "entityName": "LeadAssignmentRule",
+          "schema": { "$ref": "#/backend/entities/LeadAssignmentRule" },
+          "description": "Stores lead assignment rules."
+        }
+      },
+       {
+        "path": "/leadStages/{stageId}",
+        "definition": {
+          "entityName": "LeadStage",
+          "schema": { "$ref": "#/backend/entities/LeadStage" },
+          "description": "Stores custom lead stages."
+        }
+      },
+      {
+        "path": "/templates/{templateId}",
+        "definition": {
+          "entityName": "Template",
+          "schema": { "$ref": "#/backend/entities/Template" },
+          "description": "Stores email and message templates."
+        }
+      }
+    ]
+  }
+}
+    
+
+    

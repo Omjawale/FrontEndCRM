@@ -1,0 +1,14 @@
+# Settings to manage and configure a Firebase App Hosting backend.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  # Increase this value if you'd like to automatically spin up
+  # more instances in response to increased traffic.
+  maxInstances: 1
+# Pass the GEMINI_API_KEY to the app's runtime environment.
+# You will be prompted to set the value of this secret on your first deploy.
+# You can manage the secret value in the Google Cloud Secret Manager console.
+# https://cloud.google.com/secret-manager
+env:
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
